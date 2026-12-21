@@ -63,6 +63,7 @@ function normalizeVideo(raw: unknown): VideoItem | null {
   if (!title) return null;
   const channel =
     pickString(obj, ["channel", "channelTitle", "author", "channelName", "uploader"]) ??
+    pickString(asRecord(obj.channel) ?? {}, ["name", "title", "handle"]) ??
     pickString(snippet, ["channelTitle"]) ??
     "Unknown channel";
   const views = parseViews(
@@ -75,10 +76,16 @@ function normalizeVideo(raw: unknown): VideoItem | null {
     pickString(obj, ["url", "link", "videoUrl", "watchUrl"]) ??
     (id ? `https://www.youtube.com/watch?v=${id}` : "https://www.youtube.com");
   const publishedAt =
-    pickString(obj, ["publishedAt", "published_at", "published", "date", "uploadDate"]) ??
+    pickString(obj, ["publishedAt", "published_at", "published", "date", "uploadDate", "postedAt"]) ??
     pickString(snippet, ["publishedAt"]);
-  const duration = pickString(obj, ["duration", "length", "durationText"]);
-  return { title, channel, views, url, publishedAt, duration };
+  const durationSeconds =
+    typeof obj.durationSeconds === "number" ? obj.durationSeconds : undefined;
+  const duration =
+    pickString(obj, ["duration", "length", "durationText"]) ??
+    (durationSeconds !== undefined
+      ? `${Math.floor(durationSeconds / 60)}:${String(Math.floor(durationSeconds % 60)).padStart(2, "0")}`
+      : undefined);
+  return { title, channel, views, url, publishedAt: publishedAt ?? null, duration: duration ?? null };
 }
 
 function extractVideos(payload: unknown, depth = 0): VideoItem[] {
@@ -115,7 +122,7 @@ async function monidPost(path: string, body: unknown, apiKey: string): Promise<u
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(60000),
   });
   const text = await res.text();
   let json: unknown = null;
@@ -158,7 +165,7 @@ async function fetchFromMonid(topic: string, apiKey: string): Promise<TrendData>
     {
       provider,
       endpoint,
-      input: { query: topic, q: topic, searchQuery: topic, maxResults: 12, limit: 12 },
+      input: { query: topic, limit: 10 },
       maxCost: 0,
     },
     apiKey,
