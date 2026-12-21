@@ -11,6 +11,8 @@ the generated screen itself.
 Built for the Burn The Chat OpenUI buildathon (Application track, Best Use of
 Monid).
 
+Demo video: https://youtu.be/1vztp6SZHe4
+
 ## How Monid is used
 
 All YouTube data comes through the Monid API (`https://api.monid.ai`),
