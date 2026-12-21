@@ -11,7 +11,7 @@ the generated screen itself.
 Built for the Burn The Chat OpenUI buildathon (Application track, Best Use of
 Monid).
 
-Demo video: https://youtu.be/1vztp6SZHe4
+Demo video (live data): https://youtu.be/RtAaf0xZQ7U
 
 ## How Monid is used
 
